@@ -76,6 +76,7 @@ function novoItem(arquivo) {
     dx: 0.5,
     dy: 0.5,
     textoY: Arte.Y_PADRAO,
+    chamada: [...Arte.CHAMADA_POS], // posição do "Chame no direct"
     feita: false,
   };
 }
@@ -246,6 +247,7 @@ function desenhar() {
     if (item !== atual) return;
     caixaTexto = Arte.montar($('#previa'), {
       foto, linhas: linhasLegenda(item), zoom: item.zoom, dx: item.dx, dy: item.dy, textoY: item.textoY, cor: cor(),
+      chamada: item.chamada,
     });
   });
 }
@@ -254,6 +256,26 @@ function definirTexto(valor) {
   atual.textoY = Math.max(Arte.Y_MIN, Math.min(Arte.Y_MAX, Math.round(valor)));
   salvarDepois(atual);
   desenhar();
+}
+
+// itens guardados antes desta versão não têm a posição do "Chame no direct"
+const posChamada = (item) => Arte.posicaoChamada(item.chamada || Arte.CHAMADA_POS);
+
+function moverChamada(dx, dy) {
+  const [x, y] = posChamada(atual);
+  definirChamada([x + dx, y + dy]);
+}
+
+function definirChamada(pos) {
+  atual.chamada = Arte.posicaoChamada(pos);
+  salvarDepois(atual);
+  desenhar();
+}
+
+function emCimaDaChamada(p) {
+  const [x, y] = posChamada(atual);
+  const [larg, alt] = Arte.CHAMADA_TAMANHO;
+  return p.x >= x - 15 && p.x <= x + larg + 15 && p.y >= y - 15 && p.y <= y + alt + 15;
 }
 
 // Arrastar a foto (enquadrar), arrastar o texto (subir/descer) e pinça de dois dedos (zoom)
@@ -269,7 +291,7 @@ function ligarGestos() {
 
   tela.addEventListener('pointerdown', (e) => {
     if (!atual) return;
-    tela.setPointerCapture(e.pointerId);
+    try { tela.setPointerCapture(e.pointerId); } catch { /* ponteiro que já sumiu: segue sem captura */ }
     dedos.set(e.pointerId, paraArte(e));
     if (dedos.size === 2) {
       const [a, b] = [...dedos.values()];
@@ -277,7 +299,8 @@ function ligarGestos() {
       modo = 'pinca';
     } else if (dedos.size === 1) {
       const p = paraArte(e);
-      modo = caixaTexto && p.y >= caixaTexto[1] - 30 && p.y <= caixaTexto[3] + 30 ? 'texto' : 'foto';
+      if (emCimaDaChamada(p)) modo = 'chamada';
+      else modo = caixaTexto && p.y >= caixaTexto[1] - 30 && p.y <= caixaTexto[3] + 30 ? 'texto' : 'foto';
     }
   });
 
@@ -292,6 +315,12 @@ function ligarGestos() {
       const zoom = pinca.zoom * Math.hypot(a.x - b.x, a.y - b.y) / pinca.dist;
       item.zoom = Math.max(1, Math.min(3, zoom));
       $('#zoom').value = Math.round(item.zoom * 100);
+    } else if (modo === 'chamada') {
+      // sem arredondar durante o arraste (acompanha o dedo); arredonda ao soltar
+      const [x, y] = item.chamada || Arte.CHAMADA_POS;
+      const min = Arte.posicaoChamada([-Infinity, -Infinity]), max = Arte.posicaoChamada([Infinity, Infinity]);
+      item.chamada = [Math.max(min[0], Math.min(max[0], x + agora.x - antes.x)),
+        Math.max(min[1], Math.min(max[1], y + agora.y - antes.y))];
     } else if (modo === 'texto') {
       item.textoY = Math.max(Arte.Y_MIN, Math.min(Arte.Y_MAX, item.textoY + (agora.y - antes.y)));
     } else if (modo === 'foto') {
@@ -309,7 +338,10 @@ function ligarGestos() {
 
   const soltar = (e) => {
     dedos.delete(e.pointerId);
-    if (dedos.size === 0) { modo = null; pinca = null; if (atual) atual.textoY = Math.round(atual.textoY); }
+    if (dedos.size === 0) {
+      modo = null; pinca = null;
+      if (atual) { atual.textoY = Math.round(atual.textoY); atual.chamada = posChamada(atual); salvarDepois(atual); }
+    }
     else if (dedos.size === 1 && modo === 'pinca') modo = null; // sobrou um dedo: espera soltar
   };
   tela.addEventListener('pointerup', soltar);
@@ -353,7 +385,7 @@ async function salvarArte() {
   const canvas = document.createElement('canvas');
   Arte.montar(canvas, {
     foto: await imagem(item, usandoDesfocada(item)), linhas: linhasLegenda(item),
-    zoom: item.zoom, dx: item.dx, dy: item.dy, textoY: item.textoY, cor: cor(),
+    zoom: item.zoom, dx: item.dx, dy: item.dy, textoY: item.textoY, cor: cor(), chamada: item.chamada,
   });
   if (!(await entregar(await paraBlob(canvas), 'fundo 9x16.jpg'))) return;
   item.feita = true;
@@ -572,6 +604,33 @@ async function lerQr() {
   }
 }
 
+// Fotos arrastadas para a página (no PC ou tablet) entram na lista, como pelo botão ＋ Fotos
+function ligarSoltarArquivos() {
+  let dentro = 0;
+  const temArquivos = (e) => [...(e.dataTransfer?.types || [])].includes('Files');
+  document.addEventListener('dragenter', (e) => {
+    if (!temArquivos(e)) return;
+    e.preventDefault();
+    dentro += 1;
+    document.body.classList.add('soltando');
+  });
+  document.addEventListener('dragover', (e) => { if (temArquivos(e)) e.preventDefault(); });
+  document.addEventListener('dragleave', (e) => {
+    if (!temArquivos(e)) return;
+    dentro = Math.max(0, dentro - 1);
+    if (!dentro) document.body.classList.remove('soltando');
+  });
+  document.addEventListener('drop', (e) => {
+    if (!temArquivos(e)) return;
+    e.preventDefault();
+    dentro = 0;
+    document.body.classList.remove('soltando');
+    const fotos = [...e.dataTransfer.files].filter((f) => f.type.startsWith('image/') || /\.(heic|heif)$/i.test(f.name));
+    if (fotos.length) adicionar(fotos);
+    else toast('Solte arquivos de imagem (JPG, PNG, WEBP...)');
+  });
+}
+
 // ---------------------------------------------------------------- início
 function ligarControles() {
   $('#arquivos').onchange = (e) => { adicionar([...e.target.files]); e.target.value = ''; };
@@ -605,6 +664,12 @@ function ligarControles() {
   $('#subir').onclick = () => definirTexto(atual.textoY - 10);
   $('#descer').onclick = () => definirTexto(atual.textoY + 10);
   $('#textoPadrao').onclick = () => definirTexto(Arte.Y_PADRAO);
+  document.querySelectorAll('[data-chamada]').forEach((b) => {
+    const [dx, dy] = b.dataset.chamada.split(',').map(Number);
+    b.onclick = () => moverChamada(dx, dy);
+  });
+  $('#chamadaPadrao').onclick = () => definirChamada([...Arte.CHAMADA_POS]);
+  ligarSoltarArquivos();
   $('#corLivre').oninput = (e) => definirCor(e.target.value);
   $('#salvarArte').onclick = salvarArte;
   $('#salvarDesfocada').onclick = salvarDesfocada;

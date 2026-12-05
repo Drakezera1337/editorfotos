@@ -19,6 +19,13 @@ const Arte = (() => {
   const ESQ = FOTO[0] + MARGEM, DIR = FOTO[0] + FOTO[2] - MARGEM;
   const Y_MIN = TOPO - 256, Y_MAX = BASE - 256 - 167, Y_PADRAO = Y_MIN;
 
+  // "Chame no direct" (358x80) pode andar pela foto interna, respeitando a mesma margem
+  const CHAMADA_TAMANHO = [358, 80];
+  function posicaoChamada([x, y]) {
+    return [Math.round(Math.max(ESQ, Math.min(DIR - CHAMADA_TAMANHO[0], x))),
+      Math.round(Math.max(TOPO, Math.min(BASE - CHAMADA_TAMANHO[1], y)))];
+  }
+
   const PARCELAS = 12;
   const LINHAS_FIXAS = ['3 Meses de Garantia.', 'Aceito seu usado como parte do pagamento!'];
 
@@ -159,7 +166,7 @@ const Arte = (() => {
 
   /**
    * Desenha a arte no canvas (1080x1920) e devolve a caixa da legenda (para arrastar na prévia).
-   * o: { foto, linhas, zoom, dx, dy, textoY, cor }
+   * o: { foto, linhas, zoom, dx, dy, textoY, cor, chamada: [x, y] }
    */
   function montar(canvas, o) {
     canvas.width = W; canvas.height = H;
@@ -177,7 +184,8 @@ const Arte = (() => {
     if (o.foto) desenharFoto(ctx, o.foto, o.zoom ?? 1, o.dx ?? 0.5, o.dy ?? 0.5);
     else { ctx.fillStyle = '#1f2937'; ctx.fillRect(...FOTO); }
 
-    comSombra(ctx, 7, 5, () => ctx.drawImage(rec.chamada, ...CHAMADA_POS));
+    const chamada = posicaoChamada(o.chamada || CHAMADA_POS);
+    comSombra(ctx, 7, 5, () => ctx.drawImage(rec.chamada, ...chamada));
     comSombra(ctx, 1, 5, () => ctx.drawImage(rec.logo, ...LOGO_POS));
 
     const linhas = o.linhas || [];
@@ -216,7 +224,7 @@ const Arte = (() => {
   }
 
   return {
-    W, H, FOTO, Y_MIN, Y_MAX, Y_PADRAO, COR_PADRAO, PARCELAS, LINHAS_FIXAS,
+    W, H, FOTO, Y_MIN, Y_MAX, Y_PADRAO, CHAMADA_POS, CHAMADA_TAMANHO, posicaoChamada, COR_PADRAO, PARCELAS, LINHAS_FIXAS,
     carregar, carregarImagem, lerCentavos, formatarReais, calcularParcela, linhasPreco, montar, carimbarLogo,
   };
 })();

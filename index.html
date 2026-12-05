@@ -11,7 +11,7 @@
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icon-192.png" type="image/png">
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
-  <link rel="stylesheet" href="styles.css?v=2">
+  <link rel="stylesheet" href="styles.css?v=3">
 </head>
 <body>
   <header class="topo">
@@ -37,7 +37,8 @@
     <div class="previa-box">
       <canvas id="previa" class="previa" width="1080" height="1920"></canvas>
     </div>
-    <p class="dica">Arraste a foto para enquadrar, use dois dedos para o zoom e arraste o texto para subir ou descer.</p>
+    <p class="dica">Arraste a foto para enquadrar, use dois dedos para o zoom, arraste o texto para subir ou descer
+      e arraste o "Chame no direct" para onde quiser.</p>
 
     <label class="check"><input id="usarDesfocada" type="checkbox"> Usar a foto desfocada</label>
 
@@ -71,6 +72,18 @@
         <button id="descer" class="btn-mini" type="button">▼ Descer</button>
         <button id="textoPadrao" class="btn-mini" type="button">Padrão</button>
       </div>
+    </div>
+
+    <div class="campo">
+      <label>Posição do "Chame no direct"</label>
+      <div class="linha">
+        <button class="btn-mini seta" type="button" data-chamada="-10,0" aria-label="Para a esquerda">◀</button>
+        <button class="btn-mini seta" type="button" data-chamada="0,-10" aria-label="Para cima">▲</button>
+        <button class="btn-mini seta" type="button" data-chamada="0,10" aria-label="Para baixo">▼</button>
+        <button class="btn-mini seta" type="button" data-chamada="10,0" aria-label="Para a direita">▶</button>
+        <button id="chamadaPadrao" class="btn-mini" type="button">Padrão</button>
+      </div>
+      <small class="aviso">Ou arraste ele na prévia.</small>
     </div>
 
     <div class="campo">
@@ -108,9 +121,9 @@
 
   <div id="toast" class="toast" hidden></div>
 
-  <script src="config.js?v=2"></script>
-  <script src="sync.js?v=2"></script>
-  <script src="arte.js?v=2"></script>
-  <script src="app.js?v=2"></script>
+  <script src="config.js?v=3"></script>
+  <script src="sync.js?v=3"></script>
+  <script src="arte.js?v=3"></script>
+  <script src="app.js?v=3"></script>
 </body>
 </html>
