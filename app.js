@@ -77,6 +77,7 @@ function novoItem(arquivo) {
     dy: 0.5,
     textoY: Arte.Y_PADRAO,
     chamada: [...Arte.CHAMADA_POS], // posição do "Chame no direct"
+    tamanho: 100, // tamanho da legenda em %
     feita: false,
   };
 }
@@ -167,6 +168,7 @@ function selecionar(item) {
   atual = item;
   $('#preco').value = item.aVista;
   $('#zoom').value = Math.round(item.zoom * 100);
+  $('#tamanhoValor').textContent = `${item.tamanho ?? 100}%`;
   mostrarTexto();
   mostrarParcela();
   atualizarControles();
@@ -247,13 +249,20 @@ function desenhar() {
     if (item !== atual) return;
     caixaTexto = Arte.montar($('#previa'), {
       foto, linhas: linhasLegenda(item), zoom: item.zoom, dx: item.dx, dy: item.dy, textoY: item.textoY, cor: cor(),
-      chamada: item.chamada,
+      chamada: item.chamada, tamanho: item.tamanho,
     });
   });
 }
 
 function definirTexto(valor) {
   atual.textoY = Math.max(Arte.Y_MIN, Math.min(Arte.Y_MAX, Math.round(valor)));
+  salvarDepois(atual);
+  desenhar();
+}
+
+function definirTamanho(valor) {
+  atual.tamanho = Arte.tamanhoLegenda(valor);
+  $('#tamanhoValor').textContent = `${atual.tamanho}%`;
   salvarDepois(atual);
   desenhar();
 }
@@ -386,6 +395,7 @@ async function salvarArte() {
   Arte.montar(canvas, {
     foto: await imagem(item, usandoDesfocada(item)), linhas: linhasLegenda(item),
     zoom: item.zoom, dx: item.dx, dy: item.dy, textoY: item.textoY, cor: cor(), chamada: item.chamada,
+    tamanho: item.tamanho,
   });
   if (!(await entregar(await paraBlob(canvas), 'fundo 9x16.jpg'))) return;
   item.feita = true;
@@ -664,6 +674,9 @@ function ligarControles() {
   $('#subir').onclick = () => definirTexto(atual.textoY - 10);
   $('#descer').onclick = () => definirTexto(atual.textoY + 10);
   $('#textoPadrao').onclick = () => definirTexto(Arte.Y_PADRAO);
+  $('#menor').onclick = () => definirTamanho((atual.tamanho ?? 100) - 10);
+  $('#maior').onclick = () => definirTamanho((atual.tamanho ?? 100) + 10);
+  $('#tamanhoPadrao').onclick = () => definirTamanho(100);
   document.querySelectorAll('[data-chamada]').forEach((b) => {
     const [dx, dy] = b.dataset.chamada.split(',').map(Number);
     b.onclick = () => moverChamada(dx, dy);

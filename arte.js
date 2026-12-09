@@ -112,13 +112,16 @@ const Arte = (() => {
   }
 
   // Igual ao legenda_na_foto do Python: diminui a fonte se não couber e empurra o bloco para dentro da foto
-  function posicionarLegenda(ctx, linhas, textoY) {
+  const TAMANHOS = [50, 250]; // tamanho da legenda em % (100 = modelo)
+  const tamanhoLegenda = (v) => Math.round(Math.max(TAMANHOS[0], Math.min(TAMANHOS[1], v)));
+
+  function posicionarLegenda(ctx, linhas, textoY, tamanho = 100) {
     let desloc = Math.max(Y_MIN, Math.min(Y_MAX, textoY));
-    let escala = 1;
-    let caixa = caixaTexto(ctx, linhas, desloc, escala);
+    const pedida = tamanhoLegenda(tamanho) / 100;
+    let caixa = caixaTexto(ctx, linhas, desloc, pedida);
     if (!caixa) return null;
-    escala = Math.min(1, (DIR - ESQ) / (caixa[2] - caixa[0]), (BASE - TOPO) / (caixa[3] - caixa[1]));
-    if (escala < 1) caixa = caixaTexto(ctx, linhas, desloc, escala);
+    const escala = pedida * Math.min(1, (DIR - ESQ) / (caixa[2] - caixa[0]), (BASE - TOPO) / (caixa[3] - caixa[1]));
+    if (escala < pedida) caixa = caixaTexto(ctx, linhas, desloc, escala);
     let ajuste = 0;
     if (caixa[1] < TOPO) ajuste = TOPO - caixa[1];
     else if (caixa[3] > BASE) ajuste = BASE - caixa[3];
@@ -166,7 +169,7 @@ const Arte = (() => {
 
   /**
    * Desenha a arte no canvas (1080x1920) e devolve a caixa da legenda (para arrastar na prévia).
-   * o: { foto, linhas, zoom, dx, dy, textoY, cor, chamada: [x, y] }
+   * o: { foto, linhas, zoom, dx, dy, textoY, cor, chamada: [x, y], tamanho (%) }
    */
   function montar(canvas, o) {
     canvas.width = W; canvas.height = H;
@@ -189,7 +192,7 @@ const Arte = (() => {
     comSombra(ctx, 1, 5, () => ctx.drawImage(rec.logo, ...LOGO_POS));
 
     const linhas = o.linhas || [];
-    const pos = posicionarLegenda(ctx, linhas, o.textoY ?? Y_PADRAO);
+    const pos = posicionarLegenda(ctx, linhas, o.textoY ?? Y_PADRAO, o.tamanho ?? 100);
     if (pos) {
       // texto numa camada separada para a sombra pegar o contorno junto, como no Photoshop
       camadaTexto ??= document.createElement('canvas');
@@ -224,7 +227,7 @@ const Arte = (() => {
   }
 
   return {
-    W, H, FOTO, Y_MIN, Y_MAX, Y_PADRAO, CHAMADA_POS, CHAMADA_TAMANHO, posicaoChamada, COR_PADRAO, PARCELAS, LINHAS_FIXAS,
+    W, H, FOTO, Y_MIN, Y_MAX, Y_PADRAO, CHAMADA_POS, CHAMADA_TAMANHO, posicaoChamada, tamanhoLegenda, COR_PADRAO, PARCELAS, LINHAS_FIXAS,
     carregar, carregarImagem, lerCentavos, formatarReais, calcularParcela, linhasPreco, montar, carimbarLogo,
   };
 })();

@@ -11,7 +11,7 @@
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icon-192.png" type="image/png">
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
-  <link rel="stylesheet" href="styles.css?v=3">
+  <link rel="stylesheet" href="styles.css?v=4">
 </head>
 <body>
   <header class="topo">
@@ -75,6 +75,15 @@
     </div>
 
     <div class="campo">
+      <label>Tamanho do texto: <span id="tamanhoValor">100%</span></label>
+      <div class="linha">
+        <button id="menor" class="btn-mini" type="button">A− Diminuir</button>
+        <button id="maior" class="btn-mini" type="button">A+ Aumentar</button>
+        <button id="tamanhoPadrao" class="btn-mini" type="button">Padrão</button>
+      </div>
+    </div>
+
+    <div class="campo">
       <label>Posição do "Chame no direct"</label>
       <div class="linha">
         <button class="btn-mini seta" type="button" data-chamada="-10,0" aria-label="Para a esquerda">◀</button>
@@ -121,9 +130,9 @@
 
   <div id="toast" class="toast" hidden></div>
 
-  <script src="config.js?v=3"></script>
-  <script src="sync.js?v=3"></script>
-  <script src="arte.js?v=3"></script>
-  <script src="app.js?v=3"></script>
+  <script src="config.js?v=4"></script>
+  <script src="sync.js?v=4"></script>
+  <script src="arte.js?v=4"></script>
+  <script src="app.js?v=4"></script>
 </body>
 </html>
