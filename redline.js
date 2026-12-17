@@ -7,7 +7,7 @@ const Redline = (() => {
   const VERMELHO = '#c81d32', PRETO = '#09090d', CARD = '#19191f', BRANCO = '#f8f8fa', CINZA = '#a1a1aa', ROSA = '#ffcdd2';
   const CONDICOES = ['SEMINOVO', 'NOVO', 'LACRADO', '(sem etiqueta)'];
   const SELOS = ['3 MESES DE GARANTIA', 'ENTREGA IMEDIATA', 'ACEITO USADO NA TROCA'];
-  const CTA = 'QUERO ESSE PRODUTO';
+  const CTA = 'CHAME NO DIRECT'; // texto, não botão: as setas apontam para a caixa "Enviar mensagem"
   const FONTE = '"Barlow Condensed", "Arial Narrow", sans-serif';
 
   let pronto = null;
@@ -183,12 +183,21 @@ const Redline = (() => {
       x += larg + espaco;
     }
 
-    // chamada para ação
-    retangulo(ctx, MARGEM, 1630, W - MARGEM, 1722, 46);
-    ctx.fillStyle = BRANCO;
-    ctx.fill();
-    ctx.font = fonte(48);
-    texto(ctx, CTA, W / 2, 1678, { cor: PRETO, alinhar: 'center', base: 'middle' });
+    // chamada para ação: texto com duas setas vermelhas para baixo
+    ctx.font = fonte(64);
+    texto(ctx, CTA, W / 2, 1670, { alinhar: 'center', base: 'middle' });
+    ctx.strokeStyle = VERMELHO;
+    ctx.lineWidth = 6;
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    for (let i = 0; i < 2; i++) {
+      const y = 1712 + i * 22;
+      ctx.beginPath();
+      ctx.moveTo(W / 2 - 34, y);
+      ctx.lineTo(W / 2, y + 18);
+      ctx.lineTo(W / 2 + 34, y);
+      ctx.stroke();
+    }
   }
 
   return { W, H, FOTO, CONDICOES, carregar, montar };
