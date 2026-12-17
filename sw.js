@@ -1,6 +1,6 @@
 // Editor de Fotos: cache para abrir rápido e funcionar sem internet (o blur precisa de internet e do PC).
-const CACHE = 'editorfotos-v4';
-const ASSETS = ['./', 'index.html', 'styles.css', 'app.js', 'arte.js', 'sync.js', 'config.js', 'manifest.webmanifest',
+const CACHE = 'editorfotos-v5';
+const ASSETS = ['./', 'index.html', 'styles.css', 'app.js', 'arte.js', 'redline.js', 'sync.js', 'config.js', 'manifest.webmanifest',
   'icon-192.png', 'recursos/fundo.jpg', 'recursos/logo.png', 'recursos/chamada.png', 'recursos/Montserrat-BlackItalic.otf'];
 
 self.addEventListener('install', (e) => {

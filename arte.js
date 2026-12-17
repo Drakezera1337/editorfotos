@@ -228,6 +228,6 @@ const Arte = (() => {
 
   return {
     W, H, FOTO, Y_MIN, Y_MAX, Y_PADRAO, CHAMADA_POS, CHAMADA_TAMANHO, posicaoChamada, tamanhoLegenda, COR_PADRAO, PARCELAS, LINHAS_FIXAS,
-    carregar, carregarImagem, lerCentavos, formatarReais, calcularParcela, linhasPreco, montar, carimbarLogo,
+    carregar, carregarImagem, logo: () => rec?.logo, lerCentavos, formatarReais, calcularParcela, linhasPreco, montar, carimbarLogo,
   };
 })();

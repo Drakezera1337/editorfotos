@@ -1,6 +1,7 @@
 // Editor de Fotos (celular): monta a arte no navegador e manda o blur para o PC pelo Gist.
 const $ = (s) => document.querySelector(s);
-const K = { cor: 'editorfotos:cor', forca: 'editorfotos:forca' };
+const K = { cor: 'editorfotos:cor', forca: 'editorfotos:forca', modelo: 'editorfotos:modelo' };
+const modelo = () => localStorage.getItem(K.modelo) || 'redline';
 const CORES_PRONTAS = [Arte.COR_PADRAO, '#ffffff', '#ffd400', '#ff3b3b', '#22c55e', '#ff4fd8', '#00d4ff'];
 const MAX_ENVIO = 2048; // lado maior da foto enviada ao PC (a arte usa 960x1280)
 const PC_ONLINE_MS = 25 * 60 * 1000; // o PC regrava o status a cada 10 min (freio de gravação do GitHub)
@@ -78,6 +79,8 @@ function novoItem(arquivo) {
     textoY: Arte.Y_PADRAO,
     chamada: [...Arte.CHAMADA_POS], // posição do "Chame no direct"
     tamanho: 100, // tamanho da legenda em %
+    produto: '', // nome do produto (modelo Redline)
+    condicao: Redline.CONDICOES[0],
     feita: false,
   };
 }
@@ -169,6 +172,8 @@ function selecionar(item) {
   $('#preco').value = item.aVista;
   $('#zoom').value = Math.round(item.zoom * 100);
   $('#tamanhoValor').textContent = `${item.tamanho ?? 100}%`;
+  $('#produto').value = item.produto ?? '';
+  $('#condicao').value = item.condicao ?? Redline.CONDICOES[0];
   mostrarTexto();
   mostrarParcela();
   atualizarControles();
@@ -247,11 +252,38 @@ function desenhar() {
     let foto = null;
     try { foto = await imagem(item, usandoDesfocada(item)); } catch { /* sem foto: caixa cinza */ }
     if (item !== atual) return;
+    if (modelo() === 'redline') {
+      caixaTexto = null;
+      Redline.montar($('#previa'), dadosRedline(item, foto));
+      return;
+    }
     caixaTexto = Arte.montar($('#previa'), {
       foto, linhas: linhasLegenda(item), zoom: item.zoom, dx: item.dx, dy: item.dy, textoY: item.textoY, cor: cor(),
       chamada: item.chamada, tamanho: item.tamanho,
     });
   });
+}
+
+function centavosOu(item, padrao) {
+  try { return Arte.lerCentavos(item.aVista); } catch { return padrao; }
+}
+
+function dadosRedline(item, foto) {
+  return {
+    foto, aVista: centavosOu(item, 1), produto: item.produto ?? '', condicao: item.condicao,
+    zoom: item.zoom, dx: item.dx, dy: item.dy, logo: Arte.logo(),
+  };
+}
+
+function mostrarModelo() {
+  const redline = modelo() === 'redline';
+  $('#camposRedline').hidden = !redline;
+  $('#camposClassico').hidden = redline;
+  document.querySelectorAll('input[name=modelo]').forEach((r) => { r.checked = r.value === modelo(); });
+  $('#dica').textContent = redline
+    ? 'Arraste a foto para enquadrar e use dois dedos para o zoom.'
+    : 'Arraste a foto para enquadrar, use dois dedos para o zoom, arraste o texto para subir ou descer '
+      + 'e arraste o "Chame no direct" para onde quiser.';
 }
 
 function definirTexto(valor) {
@@ -308,7 +340,8 @@ function ligarGestos() {
       modo = 'pinca';
     } else if (dedos.size === 1) {
       const p = paraArte(e);
-      if (emCimaDaChamada(p)) modo = 'chamada';
+      if (modelo() === 'redline') modo = 'foto';
+      else if (emCimaDaChamada(p)) modo = 'chamada';
       else modo = caixaTexto && p.y >= caixaTexto[1] - 30 && p.y <= caixaTexto[3] + 30 ? 'texto' : 'foto';
     }
   });
@@ -335,7 +368,7 @@ function ligarGestos() {
     } else if (modo === 'foto') {
       let foto;
       try { foto = await imagem(item, usandoDesfocada(item)); } catch { return; }
-      const [, , larg, alt] = Arte.FOTO;
+      const [, , larg, alt] = modelo() === 'redline' ? Redline.FOTO : Arte.FOTO;
       const escala = Math.max(larg / foto.naturalWidth, alt / foto.naturalHeight) * item.zoom;
       const sobraX = foto.naturalWidth * escala - larg, sobraY = foto.naturalHeight * escala - alt;
       if (sobraX > 0) item.dx = Math.min(1, Math.max(0, item.dx - (agora.x - antes.x) / sobraX));
@@ -383,7 +416,12 @@ const paraBlob = (canvas) => new Promise((ok) => canvas.toBlob(ok, 'image/jpeg',
 async function salvarArte() {
   const item = atual;
   if (!item) return;
-  if (item.texto === null) {
+  const redline = modelo() === 'redline';
+  if (redline && centavosOu(item, null) === null) {
+    $('#preco').focus();
+    return toast('Preencha o preço à vista (ex.: 3700)');
+  }
+  if (!redline && item.texto === null) {
     try { Arte.lerCentavos(item.aVista); } catch {
       $('#preco').focus();
       return toast('Preencha o preço à vista (ex.: 3700) ou escreva o texto da legenda');
@@ -392,7 +430,8 @@ async function salvarArte() {
   if (['enviando', 'fila', 'rodando'].includes(item.blur)
     && !confirm('O blur desta foto ainda não terminou. Salvar a arte com a foto original?')) return;
   const canvas = document.createElement('canvas');
-  Arte.montar(canvas, {
+  if (redline) Redline.montar(canvas, dadosRedline(item, await imagem(item, usandoDesfocada(item))));
+  else Arte.montar(canvas, {
     foto: await imagem(item, usandoDesfocada(item)), linhas: linhasLegenda(item),
     zoom: item.zoom, dx: item.dx, dy: item.dy, textoY: item.textoY, cor: cor(), chamada: item.chamada,
     tamanho: item.tamanho,
@@ -663,6 +702,12 @@ function ligarControles() {
     salvarDepois(atual);
     desenhar();
   };
+  document.querySelectorAll('input[name=modelo]').forEach((r) => {
+    r.onchange = () => { localStorage.setItem(K.modelo, r.value); mostrarModelo(); desenhar(); };
+  });
+  $('#condicao').innerHTML = Redline.CONDICOES.map((c) => `<option>${c}</option>`).join('');
+  $('#produto').oninput = (e) => { atual.produto = e.target.value; salvarDepois(atual); desenhar(); };
+  $('#condicao').onchange = (e) => { atual.condicao = e.target.value; salvarDepois(atual); desenhar(); };
   $('#textoAuto').onclick = () => { atual.texto = null; mostrarTexto(); salvarDepois(atual); desenhar(); };
   $('#zoom').oninput = (e) => { atual.zoom = e.target.value / 100; salvarDepois(atual); desenhar(); };
   $('#centralizar').onclick = () => {
@@ -699,6 +744,8 @@ function ligarControles() {
 async function iniciar() {
   ligarControles();
   desenharCores();
+  mostrarModelo();
+  Redline.carregar().then(() => desenhar()); // redesenha quando a fonte chegar
   if (location.hash.startsWith('#config=')) {
     aplicarLinkConfig(location.hash);
     history.replaceState(null, '', location.pathname + location.search);

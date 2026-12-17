@@ -11,7 +11,10 @@
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icon-192.png" type="image/png">
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
-  <link rel="stylesheet" href="styles.css?v=4">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&display=swap">
+  <link rel="stylesheet" href="styles.css?v=5">
 </head>
 <body>
   <header class="topo">
@@ -37,8 +40,15 @@
     <div class="previa-box">
       <canvas id="previa" class="previa" width="1080" height="1920"></canvas>
     </div>
-    <p class="dica">Arraste a foto para enquadrar, use dois dedos para o zoom, arraste o texto para subir ou descer
-      e arraste o "Chame no direct" para onde quiser.</p>
+    <p id="dica" class="dica"></p>
+
+    <div class="campo">
+      <label>Modelo</label>
+      <div class="linha">
+        <label class="check"><input type="radio" name="modelo" value="redline"> Redline</label>
+        <label class="check"><input type="radio" name="modelo" value="classico"> Clássico</label>
+      </div>
+    </div>
 
     <label class="check"><input id="usarDesfocada" type="checkbox"> Usar a foto desfocada</label>
 
@@ -48,13 +58,15 @@
       <span id="parcela" class="parcela"></span>
     </div>
 
-    <div class="campo">
-      <div class="linha-titulo">
-        <label for="texto">Texto da legenda</label>
-        <button id="textoAuto" class="btn-mini" type="button">↺ Automático</button>
+    <div id="camposRedline">
+      <div class="campo">
+        <label for="produto">Nome do produto</label>
+        <input id="produto" type="text" placeholder="Ex.: Volante Logitech G29" autocomplete="off">
       </div>
-      <textarea id="texto" rows="5" spellcheck="false"></textarea>
-      <small id="textoAviso" class="aviso"></small>
+      <div class="campo">
+        <label for="condicao">Etiqueta</label>
+        <select id="condicao"></select>
+      </div>
     </div>
 
     <div class="campo">
@@ -64,6 +76,17 @@
         <button id="centralizar" class="btn-mini" type="button">Centralizar</button>
       </div>
     </div>
+
+    <div id="camposClassico">
+    <div class="campo">
+      <div class="linha-titulo">
+        <label for="texto">Texto da legenda</label>
+        <button id="textoAuto" class="btn-mini" type="button">↺ Automático</button>
+      </div>
+      <textarea id="texto" rows="5" spellcheck="false"></textarea>
+      <small id="textoAviso" class="aviso"></small>
+    </div>
+
 
     <div class="campo">
       <label>Posição do texto</label>
@@ -101,6 +124,7 @@
         <label class="cor-livre" title="Escolher qualquer cor"><input id="corLivre" type="color"></label>
       </div>
     </div>
+    </div>
 
     <button id="salvarArte" class="btn btn-azul" type="button">💾 Salvar arte</button>
     <div class="linha acoes">
@@ -130,9 +154,10 @@
 
   <div id="toast" class="toast" hidden></div>
 
-  <script src="config.js?v=4"></script>
-  <script src="sync.js?v=4"></script>
-  <script src="arte.js?v=4"></script>
-  <script src="app.js?v=4"></script>
+  <script src="config.js?v=5"></script>
+  <script src="sync.js?v=5"></script>
+  <script src="arte.js?v=5"></script>
+  <script src="redline.js?v=5"></script>
+  <script src="app.js?v=5"></script>
 </body>
 </html>
