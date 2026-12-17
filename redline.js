@@ -8,7 +8,6 @@ const Redline = (() => {
   const CONDICOES = ['SEMINOVO', 'NOVO', 'LACRADO', '(sem etiqueta)'];
   const SELOS = ['3 MESES DE GARANTIA', 'ENTREGA IMEDIATA', 'ACEITO USADO NA TROCA'];
   const CTA = 'QUERO ESSE PRODUTO';
-  const RODAPE = 'Responda este story  •  @gamezeraofc';
   const FONTE = '"Barlow Condensed", "Arial Narrow", sans-serif';
 
   let pronto = null;
@@ -190,8 +189,6 @@ const Redline = (() => {
     ctx.fill();
     ctx.font = fonte(48);
     texto(ctx, CTA, W / 2, 1678, { cor: PRETO, alinhar: 'center', base: 'middle' });
-    ctx.font = '400 30px "Segoe UI", Roboto, system-ui, sans-serif';
-    texto(ctx, RODAPE, W / 2, 1758, { cor: CINZA, alinhar: 'center', base: 'middle' });
   }
 
   return { W, H, FOTO, CONDICOES, carregar, montar };
