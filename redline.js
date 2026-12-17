@@ -78,22 +78,26 @@ const Redline = (() => {
 
   let pequeno = null;
 
-  /** o: { foto, aVista (centavos), produto, condicao, zoom, dx, dy, logo } */
+  /** o: { foto, aVista (centavos), produto, condicao, zoom, dx, dy, logo, fundo } */
   function montar(canvas, o) {
     canvas.width = W; canvas.height = H;
     const ctx = canvas.getContext('2d');
 
-    // fundo: a própria foto bem desfocada (reduz e amplia de novo) e escurecida
+    // fundo: o mosaico de videogames da loja escurecido
+    // (sem ele, a própria foto bem desfocada: reduz e amplia de novo)
     ctx.fillStyle = PRETO;
     ctx.fillRect(0, 0, W, H);
-    if (o.foto) {
+    if (o.fundo) {
+      cobrir(ctx, o.fundo, 0, 0, W, H);
+      ctx.fillStyle = 'rgba(9,9,13,0.49)';
+    } else if (o.foto) {
       pequeno ??= document.createElement('canvas');
       pequeno.width = 34; pequeno.height = 60;
       cobrir(pequeno.getContext('2d'), o.foto, 0, 0, 34, 60);
       ctx.imageSmoothingQuality = 'high';
       ctx.drawImage(pequeno, 0, 0, W, H);
+      ctx.fillStyle = 'rgba(9,9,13,0.80)';
     }
-    ctx.fillStyle = 'rgba(9,9,13,0.80)';
     ctx.fillRect(0, 0, W, H);
     // brilho vermelho atrás da moldura
     ctx.save();

@@ -271,7 +271,7 @@ function centavosOu(item, padrao) {
 function dadosRedline(item, foto) {
   return {
     foto, aVista: centavosOu(item, 1), produto: item.produto ?? '', condicao: item.condicao,
-    zoom: item.zoom, dx: item.dx, dy: item.dy, logo: Arte.logo(),
+    zoom: item.zoom, dx: item.dx, dy: item.dy, logo: Arte.logo(), fundo: Arte.fundo(),
   };
 }
 
