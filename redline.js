@@ -2,7 +2,7 @@
 // Fonte: Barlow Condensed (Google Fonts), parecida com a Bahnschrift condensada usada no PC.
 const Redline = (() => {
   const W = 1080, H = 1920;
-  const FOTO = [180, 520, 720, 960]; // x, y, largura, altura (3:4)
+  const FOTO = [72, 396, 936, 1236]; // x, y, largura, altura (de margem a margem, quase 3:4)
   const MARGEM = 72;
   const VERMELHO = '#c81d32', PRETO = '#09090d', CARD = '#19191f', BRANCO = '#f8f8fa', CINZA = '#a1a1aa', ROSA = '#ffcdd2';
   const CONDICOES = ['SEMINOVO', 'NOVO', 'LACRADO', '(sem etiqueta)'];
@@ -112,94 +112,95 @@ const Redline = (() => {
     ctx.restore();
 
     // cabeçalho: logo + etiqueta de condição
-    if (o.logo) ctx.drawImage(o.logo, 58, 246, Math.round(o.logo.width * 150 / o.logo.height), 150);
+    // (o Instagram cobre só o topo: nome da conta até ~y 140; a caixa "Enviar mensagem" fica fora da arte)
+    if (o.logo) ctx.drawImage(o.logo, 58, 150, Math.round(o.logo.width * 128 / o.logo.height), 128);
     const cond = (o.condicao ?? CONDICOES[0]).trim();
     if (cond && !cond.startsWith('(')) {
-      ctx.font = fonte(32);
-      const larg = Math.max(160, Math.round(ctx.measureText(cond).width) + 60);
-      retangulo(ctx, W - MARGEM - larg, 300, W - MARGEM, 352, 26);
+      ctx.font = fonte(30);
+      const larg = Math.max(150, Math.round(ctx.measureText(cond).width) + 56);
+      retangulo(ctx, W - MARGEM - larg, 196, W - MARGEM, 244, 24);
       ctx.strokeStyle = VERMELHO;
       ctx.lineWidth = 3;
       ctx.stroke();
-      texto(ctx, cond, W - MARGEM - larg / 2, 327, { alinhar: 'center', base: 'middle' });
+      texto(ctx, cond, W - MARGEM - larg / 2, 221, { alinhar: 'center', base: 'middle' });
     }
 
     // nome do produto com um traço vermelho embaixo
     const nome = (o.produto ?? '').trim().toUpperCase();
     if (nome) {
-      caber(ctx, nome, W - 2 * MARGEM, 76, 40);
-      texto(ctx, nome, MARGEM, 404);
+      caber(ctx, nome, W - 2 * MARGEM, 68, 36);
+      texto(ctx, nome, MARGEM, 362, { base: 'alphabetic' });
       ctx.fillStyle = VERMELHO;
-      ctx.fillRect(MARGEM, 486, 100, 6);
+      ctx.fillRect(MARGEM, 376, 90, 6);
     }
 
-    // foto 3:4 com moldura e sombra
+    // foto com moldura e sombra
     const [fx, fy, fw, fh] = FOTO;
     comSombra(ctx, 60, 0.67, () => {
       ctx.fillStyle = '#3c3c44';
-      retangulo(ctx, fx - 3, fy - 3, fx + fw + 3, fy + fh + 3, 28);
+      retangulo(ctx, fx - 3, fy - 3, fx + fw + 3, fy + fh + 3, 30);
       ctx.fill();
     });
     ctx.save();
-    retangulo(ctx, fx, fy, fx + fw, fy + fh, 26);
+    retangulo(ctx, fx, fy, fx + fw, fy + fh, 28);
     ctx.clip();
     if (o.foto) cobrir(ctx, o.foto, fx, fy, fw, fh, o.zoom ?? 1, o.dx ?? 0.5, o.dy ?? 0.5);
     else { ctx.fillStyle = '#1f2937'; ctx.fillRect(fx, fy, fw, fh); }
     ctx.restore();
 
     // card vermelho de preço, por cima da base da foto
-    const y0 = 1370, y1 = 1530;
+    const x0 = 100, x1 = W - 100, y0 = 1540, y1 = 1680, meio = 593;
     comSombra(ctx, 48, 0.75, () => {
       ctx.fillStyle = VERMELHO;
-      retangulo(ctx, MARGEM, y0, W - MARGEM, y1, 22);
+      retangulo(ctx, x0, y0, x1, y1, 22);
       ctx.fill();
     });
     const aVista = Arte.formatarReais(o.aVista);
     const parcela = `${Arte.PARCELAS}x ${Arte.formatarReais(Arte.calcularParcela(o.aVista))}`;
-    ctx.font = fonte(30);
-    texto(ctx, 'À VISTA', 112, y0 + 24, { cor: ROSA });
-    caber(ctx, aVista, 470, 92);
-    texto(ctx, aVista, 108, y0 + 60);
+    ctx.font = fonte(28);
+    texto(ctx, 'À VISTA', x0 + 36, y0 + 24, { cor: ROSA });
+    caber(ctx, aVista, meio - x0 - 60, 78);
+    texto(ctx, aVista, x0 + 32, y0 + 54);
     ctx.strokeStyle = '#ff8c96';
     ctx.lineWidth = 3;
     ctx.beginPath();
-    ctx.moveTo(600, y0 + 28);
-    ctx.lineTo(600, y1 - 28);
+    ctx.moveTo(meio, y0 + 24);
+    ctx.lineTo(meio, y1 - 24);
     ctx.stroke();
-    ctx.font = fonte(30);
-    texto(ctx, 'OU NO CARTÃO', 636, y0 + 24, { cor: ROSA });
-    caber(ctx, parcela, 340, 64);
-    texto(ctx, parcela, 636, y0 + 66);
+    ctx.font = fonte(28);
+    texto(ctx, 'OU NO CARTÃO', meio + 32, y0 + 24, { cor: ROSA });
+    caber(ctx, parcela, x1 - meio - 56, 56);
+    texto(ctx, parcela, meio + 32, y0 + 60);
 
     // selos
     const espaco = 14, larg = (W - 2 * MARGEM - espaco * (SELOS.length - 1)) / SELOS.length;
     let x = MARGEM;
     for (const s of SELOS) {
-      retangulo(ctx, x, 1550, x + larg, 1606, 14);
+      retangulo(ctx, x, 1698, x + larg, 1750, 14);
       ctx.fillStyle = CARD;
       ctx.fill();
       ctx.strokeStyle = '#373740';
       ctx.lineWidth = 2;
       ctx.stroke();
-      check(ctx, x + 30, 1578, 14, VERMELHO, CARD);
-      caber(ctx, s, larg - 64, 28, 18, 600);
-      texto(ctx, s, x + 52, 1579, { base: 'middle' });
+      check(ctx, x + 28, 1724, 13, VERMELHO, CARD);
+      caber(ctx, s, larg - 60, 27, 18, 600);
+      texto(ctx, s, x + 50, 1725, { base: 'middle' });
       x += larg + espaco;
     }
 
     // chamada para ação: texto com duas setas vermelhas para baixo
-    ctx.font = fonte(64);
-    texto(ctx, CTA, W / 2, 1670, { alinhar: 'center', base: 'middle' });
+    ctx.font = fonte(58);
+    texto(ctx, CTA, W / 2, 1800, { alinhar: 'center', base: 'middle' });
     ctx.strokeStyle = VERMELHO;
     ctx.lineWidth = 6;
     ctx.lineCap = 'round';
     ctx.lineJoin = 'round';
     for (let i = 0; i < 2; i++) {
-      const y = 1712 + i * 22;
+      const y = 1838 + i * 20;
       ctx.beginPath();
-      ctx.moveTo(W / 2 - 34, y);
-      ctx.lineTo(W / 2, y + 18);
-      ctx.lineTo(W / 2 + 34, y);
+      ctx.moveTo(W / 2 - 30, y);
+      ctx.lineTo(W / 2, y + 16);
+      ctx.lineTo(W / 2 + 30, y);
       ctx.stroke();
     }
   }
